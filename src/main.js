@@ -22,6 +22,10 @@ THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begi
       if ( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > -.5 ) dirShadow = ${call};
     #endif
     directLight.color *= dirShadow; }`);
+// 柔和陰影的取樣角度原本只跟螢幕位置有關，雜訊固定不動，會在臉上留下網點。
+// 改為逐格以黃金比例旋轉取樣角度，多格累積後就是平滑的陰影。格數藏在 shadow.radius 的千分位（見 frame）
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace(
+  'interleavedGradientNoise( gl_FragCoord.xy )', '( interleavedGradientNoise( gl_FragCoord.xy ) + mod( floor( shadowRadius * 1000.0 + 0.5 ), 100.0 ) * 0.61803399 )');
 if (!THREE.ShaderChunk.lights_fragment_begin.includes('dirShadow')) console.warn('陰影淡出未套用：three.js 著色器片段已變更');
 
 // 畫面會累積多格細節，所以貼圖可以取用更細的層級，文字和木紋才會清楚
@@ -149,6 +153,7 @@ async function init() {
       camera.lookAt(view.target.x + (view.shift || 0) + ix * .015, view.target.y, view.target.z);
     }
     // 兩盞燈的陰影輪流更新，動作很慢，看不出差別
+    sun.shadow.radius = 3.2 + (tick % 16) * .001; fill.shadow.radius = 4.5 + (tick % 16) * .001;
     sun.shadow.needsUpdate = tick % 2 === 0; fill.shadow.needsUpdate = tick++ % 2 === 1;
     post.uniforms.uTime.value = time % 10; post.render(scene, camera);
   };
@@ -158,7 +163,7 @@ async function init() {
     const gl = renderer.getContext(), px = new Uint8Array(4), sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
     for (let i = 0; i < 2; i++) frame(dt); sync();
     const t0 = performance.now(); for (let i = 0; i < 6; i++) frame(dt); sync();
-    dbg.ms = (performance.now() - t0) / 6; res.fps = dbg.ms < 14.5 ? 60 : dbg.ms < 31 ? 30 : 20;
+    dbg.ms = (performance.now() - t0) / 6; res.fps = dbg.ms < 14.5 ? 60 : dbg.ms < 34 ? 30 : 20;
   };
 
   // 執行中若持續偏慢，重新量測顯示卡再決定幀率：

@@ -90,9 +90,12 @@ S = src.shape[0]
 pos = bake_positions("Body", S, lambda q: q[:, 1].min() >= 0.9 and np.abs(q[:, 0]).max() <= 0.26)
 
 x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]
-# 模型面向 -Z：領口前低後高，並沿著脖子兩側微微上揚
-collar = 1.243 + (z + 0.05) * 0.62 + np.abs(x) * 0.10
-d = collar - y  # > 0 代表在領口以下
+# 圓領：以脖子中軸為中心，沿著皮膚表面往外量距離，超過領口半徑才是衣服。
+# 只看高度的話，往後傾的脖子側面會整段被算成衣服
+theta_cos = -(z - 0.012) / np.maximum(np.hypot(x, z - 0.012), 1e-6)  # 1 = 正前方，-1 = 正後方（模型面向 -Z）
+reach = np.hypot(x, z - 0.012) * 0.75 + (1.30 - y) * 0.65
+d = reach - (0.050 + 0.0396 * ((1 + theta_cos) / 2) ** 2)  # > 0 代表在領口以下，單位約為公尺
+d = np.where(y > 1.292, -1.0, d)
 mask = np.nan_to_num(np.clip(d / 0.0012 + .5, 0, 1), nan=0.0)
 rng = np.random.default_rng(4)
 fold = np.asarray(Image.fromarray((rng.random((24, 24)) * 255).astype(np.uint8)).resize((S, S), Image.BICUBIC)).astype(np.float32) / 255
