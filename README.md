@@ -38,7 +38,7 @@ Windows 雙擊 `start.bat`，或執行 `python serve.py` 後開啟 <http://local
 
 ## 更換影片
 
-把新影片放到 `assets/video/`，再修改 `src/video-scene.js` 開頭的 `CLIPS`：檔名、循環的起訖秒數（不寫 `out` 就是完整播放）、看向鏡頭的片段時間，以及是否完整顯示不裁切。
+把新影片放到 `assets/video/`，再修改 `src/video-scene.js` 開頭的 `CLIPS`：檔名、循環的起訖秒數（不寫 `out` 就是完整播放），以及看向鏡頭的片段時間。
 
 ## 修改人物貼圖
 
