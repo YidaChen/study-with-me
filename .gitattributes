@@ -3,5 +3,6 @@
 *.vrm binary
 *.bin binary
 *.hdr binary
+*.mp4 binary
 *.jpg binary
 *.png binary

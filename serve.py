@@ -15,6 +15,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         ".gltf": "model/gltf+json",
         ".vrm": "model/gltf-binary",
         ".hdr": "application/octet-stream",
+        ".mp4": "video/mp4",
     }
 
     def __init__(self, *args, **kwargs):

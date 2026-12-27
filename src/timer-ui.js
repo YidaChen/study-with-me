@@ -1,5 +1,6 @@
 import { FocusTimer, dayKey, formatClock, formatTotal, LIMITS } from './timer.js';
 import { MOOD_CHOICES, getChoice, setChoice } from './mood.js';
+import { SCENES, getScene, showScene } from './scene.js';
 
 const R = 188, LEN = 2 * Math.PI * R, NAME = '陪你讀書';
 const host = document.createElement('div'); host.id = 'focus-ui';
@@ -28,7 +29,9 @@ host.innerHTML = `
     <div class="row"><label for="sound">完成時播放提示音</label><input id="sound" type="checkbox"></div>
     <div class="row"><label for="notify">完成時跳出桌面通知</label><input id="notify" type="checkbox"></div>
     <p class="note" id="notify-note" hidden></p>
-    <div class="row"><span id="mood-label">窗外時段</span><div class="seg" role="group" aria-labelledby="mood-label">${MOOD_CHOICES.map(([k, n]) => `<button type="button" data-mood="${k}">${n}</button>`).join('')}</div></div>
+    <div class="row"><span id="scene-label">畫面</span><div class="seg" role="group" aria-labelledby="scene-label">${SCENES.map(([k, n]) => `<button type="button" data-scene="${k}">${n}</button>`).join('')}</div></div>
+    <p class="note" id="scene-note" role="status" hidden></p>
+    <div class="row"><span id="mood-label">時段</span><div class="seg" role="group" aria-labelledby="mood-label">${MOOD_CHOICES.map(([k, n]) => `<button type="button" data-mood="${k}">${n}</button>`).join('')}</div></div>
     <p class="note">快捷鍵：空白鍵開始或暫停，H 隱藏或顯示。</p>
     <div class="end"><button type="button" class="primary" data-close autofocus>關閉</button></div>
   </dialog>
@@ -122,7 +125,7 @@ host.addEventListener('click', (e) => {
   if (d.act) act[d.act](); else if (d.mode) { message = ''; timer.setMode(d.mode); hold(); }
   else if (b === ui.reveal) act.hide(); else if ('close' in d) b.closest('dialog').close();
   else if (d.min) { timer.setMinutes(d.min); syncSettings(); } else if (d.step) { const m = timer.s.minutes, s = Number(d.step); timer.setMinutes(s > 0 ? Math.floor(m / 5) * 5 + 5 : Math.ceil(m / 5) * 5 - 5 || 1); syncSettings(); }
-  else if (d.mood) { setChoice(d.mood); syncSettings(); } else if (d.week) { weekOffset += Number(d.week); renderStats(); }
+  else if (d.scene) { showScene(d.scene); } else if (d.mood) { setChoice(d.mood); syncSettings(); } else if (d.week) { weekOffset += Number(d.week); renderStats(); }
   if (e.detail && b.closest('#focus')) b.blur(); // 用滑鼠點完就放掉焦點，空白鍵才會是開始或暫停
   render();
 });
@@ -132,7 +135,17 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'Space' && !e.target.closest?.('button, input')) { e.preventDefault(); act.toggle(); render(); }
 });
 
+// 切換畫面時顯示進度：第一次切到 3D 要下載模型，會等比較久
+let sceneShown = getScene();
+function syncScene(name) { sceneShown = name; $$('[data-scene]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scene === name))); }
+addEventListener('scene:state', ({ detail: { state, name } }) => {
+  const note = $('#scene-note'), label = SCENES.find(([k]) => k === name)[1];
+  if (state === 'loading') syncScene(name); if (state === 'error') syncScene(getScene());
+  note.textContent = state === 'loading' ? `正在載入${label}…` : state === 'error' ? `${label}載入失敗，請檢查網路後再試一次。` : ''; note.hidden = !note.textContent;
+});
+
 function syncSettings() {
+  syncScene(sceneShown);
   ui.minutes.value = timer.s.minutes; ui.sound.checked = timer.s.sound; ui.notify.checked = timer.s.notify && canNotify && Notification.permission === 'granted';
   $$('[data-mood]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mood === getChoice()))); $('#later').hidden = !(timer.inRound && timer.s.round !== timer.s.minutes * 60000);
   $$('[data-min]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.min) === timer.s.minutes)));

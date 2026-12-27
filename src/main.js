@@ -131,7 +131,7 @@ async function init() {
     renderer.setPixelRatio(dpr * Math.min(1, Math.sqrt(res.maxPixels / (w * h * dpr * dpr)))); renderer.setSize(w, h, false); post.setSize(renderer.domElement.width, renderer.domElement.height, 1);
   };
   let resizeTimer = 0;
-  addEventListener('resize', () => { resize(); clearTimeout(resizeTimer); resizeTimer = setTimeout(() => calibrate(0), 350); }); resize();
+  addEventListener('resize', () => { if (dbg.stop) return; resize(); clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (!dbg.stop) calibrate(0); }, 350); }); resize();
 
   // ---- 滑鼠視差 ---------------------------------------------------------------
   const ptr = new THREE.Vector2(), cur = new THREE.Vector2(); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? .3 : 1;
@@ -168,9 +168,9 @@ async function init() {
 
   // 執行中若持續偏慢，重新量測顯示卡再決定幀率：
   // 分頁在背景或被遮住時瀏覽器會自己降速，那種慢和顯示卡無關
-  let last = performance.now(), win = [], slow = 0, checked = 0;
+  let last = performance.now(), win = [], slow = 0, checked = 0, raf = 0;
   const loop = (now) => {
-    if (!dbg.stop) requestAnimationFrame(loop);
+    if (dbg.stop) return; raf = requestAnimationFrame(loop);
     if (res.fps < 60 && now - last < 1000 / res.fps - 6) return; // 鎖定幀率，間隔才會均勻
     const dt = (now - last) / 1000; last = now;
     if (dt > .15) { win = []; slow = 0; frame(.1); return; }
@@ -181,11 +181,11 @@ async function init() {
     }
   };
   // 開啟當下若顯示卡正忙，量到的結果會偏低；過一會兒再測，恢復該有的幀率
-  let retries = 3; const recheck = () => { if (!document.hidden && res.fps < 30) { calibrate(0); last = performance.now(); } if (--retries > 0) setTimeout(recheck, 15000); };
+  let retries = 3; const recheck = () => { if (!dbg.stop && !document.hidden && res.fps < 30) { calibrate(0); last = performance.now(); } if (--retries > 0) setTimeout(recheck, 15000); };
   setTimeout(recheck, 12000);
   // ---- 切換時段：先留住目前畫面，在底下換好光線，再慢慢淡出 ------------------------------
   const switchMood = (name = currentMood()) => {
-    if (name === moodName) return;
+    if (dbg.stop || name === moodName) return; // 暫停中不必換，恢復時會補上
     const c = document.createElement('canvas'), el = renderer.domElement; c.width = el.width; c.height = el.height; c.className = 'mood-fade';
     frame(0); c.getContext('2d').drawImage(el, 0, 0); el.after(c);
     requestAnimationFrame(() => setTimeout(() => {
@@ -195,9 +195,14 @@ async function init() {
   };
   addEventListener('mood:change', () => switchMood()); setInterval(() => switchMood(), 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) switchMood(); });
-  Object.assign(dbg, { THREE, scene, camera, renderer, girl, room, view, sun, fill, backdrop, post, frame, resize, calibrate, res, applyMood, switchMood, run() { dbg.stop = false; last = performance.now(); requestAnimationFrame(loop); } });
+  Object.assign(dbg, { THREE, scene, camera, renderer, girl, room, view, sun, fill, backdrop, post, frame, resize, calibrate, res, applyMood, switchMood, run() { dbg.stop = false; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); } });
   addEventListener('focus:done', girl.greet); addEventListener('focus:rest', (e) => girl.setRest(e.detail)); girl.setRest(isResting());
   window.__room = dbg;
-  calibrate(1 / 60); frame(1 / 60); mark('first'); dbg.timing = marks.slice(1).map(([k, t], i) => `${k} ${Math.round(t - marks[i][1])}ms`); ui.box.classList.add('done'); requestAnimationFrame((t) => { last = t; loop(t); });
+  calibrate(1 / 60); frame(1 / 60); mark('first'); dbg.timing = marks.slice(1).map(([k, t], i) => `${k} ${Math.round(t - marks[i][1])}ms`); dbg.stop = true;
+  // 由 scene.js 決定何時播放：切到影片時暫停，才不會白白佔用顯示卡
+  return {
+    pause() { dbg.stop = true; },
+    resume() { if (!dbg.stop) return; resize(); if (currentMood() !== moodName) applyMood(currentMood()); frame(0); dbg.run(); },
+  };
 }
-init().catch((e) => { console.error(e); ui.msg.textContent = `載入失敗：${e.message}`; });
+export const ready = init();
