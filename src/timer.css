@@ -67,12 +67,12 @@
 .end { display: flex; justify-content: flex-end; margin-top: 18px; }
 
 /* 影片的人物比較靠中間，圓環往左移才不會擋到她 */
-body[data-scene="video"] #focus { left: calc(20vw - var(--d) / 2); }
+body:not([data-scene="3d"]) #focus { left: calc(20vw - var(--d) / 2); }
 
 /* 直式或窄螢幕：移到上方天空，不擋住人物 */
 @media (max-aspect-ratio: 1/1) {
   #focus { --d: min(24vh, 56vw); left: calc(50vw - var(--d) / 2); top: 12px; gap: 5px; font-size: calc(var(--d) * .055); }
   .big { font-size: calc(var(--d) * .24); } .modes { margin-bottom: .1em; } .actions { margin-top: .35em; }
 }
-@media (max-aspect-ratio: 1/1) { body[data-scene="video"] #focus { left: calc(50vw - var(--d) / 2); top: auto; bottom: 14px; } }
+@media (max-aspect-ratio: 1/1) { body:not([data-scene="3d"]) #focus { left: calc(50vw - var(--d) / 2); top: auto; bottom: 14px; } }
 @media (prefers-reduced-motion: reduce) { .quiet, #reveal { transition: none; } }

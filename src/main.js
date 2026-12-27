@@ -201,7 +201,7 @@ async function init() {
   calibrate(1 / 60); frame(1 / 60); mark('first'); dbg.timing = marks.slice(1).map(([k, t], i) => `${k} ${Math.round(t - marks[i][1])}ms`); dbg.stop = true;
   // 由 scene.js 決定何時播放：切到影片時暫停，才不會白白佔用顯示卡
   return {
-    pause() { dbg.stop = true; },
+    pause() { dbg.stop = true; }, leave() {},
     resume() { if (!dbg.stop) return; resize(); if (currentMood() !== moodName) applyMood(currentMood()); frame(0); dbg.run(); },
   };
 }

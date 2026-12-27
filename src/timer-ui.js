@@ -1,6 +1,6 @@
 import { FocusTimer, dayKey, formatClock, formatTotal, LIMITS } from './timer.js';
 import { MOOD_CHOICES, getChoice, setChoice } from './mood.js';
-import { SCENES, getScene, showScene } from './scene.js';
+import { SCENES, getScene, showScene, activeScene } from './scene.js';
 
 const R = 188, LEN = 2 * Math.PI * R, NAME = '陪你讀書';
 const host = document.createElement('div'); host.id = 'focus-ui';
@@ -140,7 +140,7 @@ let sceneShown = getScene();
 function syncScene(name) { sceneShown = name; $$('[data-scene]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scene === name))); }
 addEventListener('scene:state', ({ detail: { state, name } }) => {
   const note = $('#scene-note'), label = SCENES.find(([k]) => k === name)[1];
-  if (state === 'loading') syncScene(name); if (state === 'error') syncScene(getScene());
+  if (state === 'loading') syncScene(name); if (state === 'error') syncScene(activeScene());
   note.textContent = state === 'loading' ? `正在載入${label}…` : state === 'error' ? `${label}載入失敗，請檢查網路後再試一次。` : ''; note.hidden = !note.textContent;
 });
 
