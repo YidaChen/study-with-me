@@ -191,19 +191,24 @@ export function createCharacter(vrm, { tex, notebook, textbook, penPrefab, mug, 
     const t = table.Thumb; bone(side + 'ThumbMetacarpal')?.quaternion.copy(euler(t[0][0], t[0][1] * -s, t[0][2] * s));
     bone(side + 'ThumbProximal')?.quaternion.copy(euler(0, t[1] * -s, 0)); bone(side + 'ThumbDistal')?.quaternion.copy(euler(0, t[2] * -s, 0));
   };
-  // 握筆三指的角度由最佳化求得：食指、拇指、中指指腹剛好落在筆桿上
-  const PEN = { Index: [.246, 1.014, .558, .159], Middle: [.64, .621, .342, .42], Ring: [.92, .85, .48, .30], Little: [1.02, .95, .52, .18], Thumb: [[-.642, .139, .119], -.697, -.242] };
+  // 三指握筆：食指順著筆桿按在上面、拇指在側邊、中指在下面托住，無名指和小指收進掌心。
+  // 前三指的角度由最佳化求得，指腹剛好貼在筆桿表面
+  const PEN = { Index: [.048, .706, .282, -.107], Middle: [.334, .686, .274, .032], Ring: [.58, 1.55, .85, .05], Little: [.55, 1.6, .9, .02], Thumb: [[-.186, -.541, .129], 0, 0] };
   const FLAT = { Index: [.10, .16, .10, .07], Middle: [.12, .18, .12, .01], Ring: [.16, .22, .14, -.05], Little: [.20, .26, .16, -.13], Thumb: [[0, .15, .12], .05, .05] };
   curl('right', PEN); curl('left', FLAT);
 
   // ---- 筆 -------------------------------------------------------------------
   // 筆是獨立物件，在「手中」與「擱在筆記本上」兩個姿勢之間過渡
   const pen = new THREE.Group(); const pm = penPrefab.clone(); pm.position.set(0, 0, 0); pen.add(pm); scene.add(pen);
-  const penCfg = { grip: V(.071, -.040, -.029), dir: V(-.4215, .9033, -.0803), tip: .033 }, penHalf = .0865;
+  const penCfg = { grip: V(.096, -.033, -.018), dir: V(-.66, .66, -.36).normalize(), tip: .029 }, penHalf = .0865;
   const penHand = new THREE.Object3D(); arms.right.ha.add(penHand);
-  const tipLocal = V().copy(penCfg.grip).addScaledVector(penCfg.dir, -penCfg.tip); // pen_blue 沿 x 軸，筆尖在 -x 端
-  penHand.quaternion.setFromUnitVectors(V(1, 0, 0), penCfg.dir); penHand.position.copy(tipLocal).addScaledVector(penCfg.dir, penHalf / root.scale.x);
-  const penDesk = { pos: V(.135, DESK_Y + .0178, .198), quat: new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), V(-.975, 0, .222).normalize()) };
+  const tipLocal = V();
+  const placePen = () => { // pen_blue 沿 x 軸，筆尖在 -x 端
+    tipLocal.copy(penCfg.grip).addScaledVector(penCfg.dir, -penCfg.tip);
+    penHand.quaternion.setFromUnitVectors(V(1, 0, 0), penCfg.dir); penHand.position.copy(tipLocal).addScaledVector(penCfg.dir, penHalf / root.scale.x);
+  };
+  placePen();
+  const penDesk = { pos: V(.090, DESK_Y + .0178, .198), quat: new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), V(-.975, 0, .222).normalize()) };
   const penDeskTip = V(-penHalf, 0, 0).applyQuaternion(penDesk.quat).add(penDesk.pos);
 
   // ---- IK -------------------------------------------------------------------
@@ -230,7 +235,8 @@ export function createCharacter(vrm, { tex, notebook, textbook, penPrefab, mug, 
   // ---- 可調姿勢參數 -----------------------------------------------------------
   const pose = {
     lean: -.10, headPitch: -.14, headYaw: 0,
-    writeF: V(-.50, -.20, -.84), writeN: V(-.52, -.83, -.12), writePole: V(.72, -.62, .30),
+    writeF: V(-.582, 0, -.813), writeN: V(-.572, -.711, .409), // 手的小指側靠在紙上，掌心朝左下
+     writePole: V(.72, -.62, .30),
     restF: V(.42, -.10, -.90), restN: V(.12, -.99, 0), restPole: V(-.78, -.60, .30), restWorld: V(.265, DESK_Y + .031, .075),
   };
 
@@ -425,5 +431,5 @@ export function createCharacter(vrm, { tex, notebook, textbook, penPrefab, mug, 
     vrm.update(dt);
   }
   const force = (mode, dur = 1e9) => go(mode, dur), greet = () => { st.greet = true; }, setRest = (on) => { st.rest = on; if (on) st.restI = 0; };
-  return { root, vrm, update, pose, st, arms, curl, PEN, FLAT, penCfg, force, greet, setRest, blend, bone, eye, SMILE, NOTE };
+  return { root, vrm, update, pose, st, arms, curl, PEN, FLAT, penCfg, placePen, force, greet, setRest, blend, bone, eye, SMILE, NOTE };
 }
