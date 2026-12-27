@@ -1,0 +1,74 @@
+:root { --ink: #fdf6ea; --ink-soft: #f3e7d6; --panel: #2b2522; --line: #ffffff24; --accent: #eebd80; --on-accent: #2b2119; }
+#focus, #reveal, #focus-ui dialog { font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; color: var(--ink); }
+#focus {
+  --d: min(58vh, 38vw); position: fixed; left: calc(29vw - var(--d) / 2); top: calc(43vh - var(--d) / 2);
+  width: var(--d); display: grid; justify-items: center; gap: 10px; font-size: calc(var(--d) * .040);
+}
+#focus[hidden] { display: none; }
+.dial { position: relative; width: var(--d); height: var(--d); }
+.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.dial .disc { fill: #2b2522; opacity: .60; }
+.dial .track { fill: none; stroke: #fff; opacity: .24; stroke-width: 12; }
+.dial .ring { fill: none; stroke: #fffaf1; stroke-width: 12; }
+.dial.done .ring { stroke: var(--accent); }
+.face { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; text-align: center; }
+.big { font-size: calc(var(--d) * .225); line-height: 1.08; font-weight: 350; letter-spacing: -.01em; font-variant-numeric: tabular-nums; font-family: "Segoe UI Variable Display", "Segoe UI", "Noto Sans TC", system-ui, sans-serif; }
+.big.long { font-size: calc(var(--d) * .175); line-height: 1.39; }
+.sub { margin: .1em 0 0; font-size: 1.18em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+#focus button, #reveal, #focus-ui dialog button { font: inherit; color: inherit; background: none; border: 0; border-radius: 999px; padding: .35em .9em; cursor: pointer; }
+#focus button:hover, #focus-ui dialog button:hover { background: #ffffff1f; }
+#focus button:focus-visible, #reveal:focus-visible, #focus-ui :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.modes { display: flex; gap: .2em; margin-bottom: .5em; }
+#focus .modes button[aria-pressed="true"] { background: #ffffff3a; font-weight: 600; }
+.actions { display: flex; gap: .5em; margin-top: .9em; }
+#focus .primary, #focus-ui dialog .primary { background: var(--accent); color: var(--on-accent); font-weight: 600; padding-inline: 1.7em; }
+#focus .primary:hover, #focus-ui dialog .primary:hover { background: #f7cd98; }
+.tools { display: flex; gap: .2em; padding: .25em; border-radius: 999px; background: #2b2522b3; font-size: max(13px, .95em); }
+.quiet { transition: opacity .5s; }
+.calm .quiet { opacity: 0; pointer-events: none; }
+#focus:focus-within .quiet { opacity: 1; pointer-events: auto; }
+
+#reveal { position: fixed; left: 20px; bottom: 18px; background: #2b2522cc; opacity: 0; transition: opacity .4s; }
+#reveal:hover { background: #3b332e; }
+#reveal.show, #reveal:focus-visible { opacity: 1; }
+#reveal[hidden] { display: none; }
+
+#focus-ui dialog { width: min(400px, calc(100vw - 32px)); max-height: calc(100vh - 32px); box-sizing: border-box; overflow: auto; padding: 22px 24px; border: 0; border-radius: 16px; background: var(--panel); box-shadow: 0 18px 50px #0007; }
+#focus-ui dialog::backdrop { background: #1a141040; }
+#focus-ui h2 { margin: 0 0 16px; font-size: 18px; font-weight: 600; }
+#focus-ui p { margin: 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.stepper { display: flex; align-items: center; gap: 4px; }
+.stepper button { width: 36px; height: 36px; padding: 0 !important; font-size: 20px !important; line-height: 1; }
+.stepper input { width: 3.4em; font: inherit; font-size: 20px; text-align: center; color: inherit; background: #ffffff14; border: 1px solid var(--line); border-radius: 8px; padding: 4px; font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { display: none; }
+.presets { display: flex; gap: 6px; margin-top: 10px; }
+.presets button { flex: 1; background: #ffffff14 !important; white-space: nowrap; }
+.presets button:hover { background: #ffffff29 !important; }
+.presets button[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.note { font-size: 13px; color: #d8c9b6; }
+#focus-ui .note { margin-top: 10px; }
+#focus-ui input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
+.total { font-size: 34px; line-height: 1.2; font-weight: 400; }
+.week { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 6px; font-variant-numeric: tabular-nums; }
+.week button { width: 36px; height: 36px; padding: 0 !important; font-size: 20px !important; line-height: 1; }
+.week button:disabled { opacity: .3; cursor: default; background: none !important; }
+#focus-ui table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#focus-ui th, #focus-ui td { padding: 5px 0; font-weight: 400; text-align: left; white-space: nowrap; }
+#focus-ui td.bar { width: 100%; padding-inline: 12px; }
+#focus-ui td.bar i { display: block; height: 12px; min-width: 0; border-radius: 0 4px 4px 0; background: var(--accent); }
+#focus-ui td.time { text-align: right; }
+#focus-ui tr.today :is(th, td) { font-weight: 600; }
+#focus-ui tr.empty :is(th, td) { color: #b9aa98; }
+.seg { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: #ffffff14; }
+.seg button { padding: 3px 11px !important; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--accent) !important; color: var(--on-accent) !important; font-weight: 600; }
+.end { display: flex; justify-content: flex-end; margin-top: 18px; }
+
+/* 直式或窄螢幕：移到上方天空，不擋住人物 */
+@media (max-aspect-ratio: 1/1) {
+  #focus { --d: min(24vh, 56vw); left: calc(50vw - var(--d) / 2); top: 12px; gap: 5px; font-size: calc(var(--d) * .055); }
+  .big { font-size: calc(var(--d) * .24); } .modes { margin-bottom: .1em; } .actions { margin-top: .35em; }
+}
+@media (prefers-reduced-motion: reduce) { .quiet, #reveal { transition: none; } }

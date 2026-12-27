@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>陪你讀書</title>
+<meta name="description" content="在 3D 讀書房間裡專注的番茄鐘，會隨時間變換白天、黃昏與夜晚。">
+<meta name="theme-color" content="#2b2522">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%232b2522'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23fffaf1' stroke-width='6'/%3E%3Cpath d='M32 20v12l8 6' fill='none' stroke='%23eebd80' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2b2522; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  .mood-fade { position: fixed; inset: 0; pointer-events: none; transition: opacity 2s ease; }
+  #loading {
+    position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; gap: 14px; justify-items: center;
+    background: #2b2522; color: #e9dccb; font: 15px/1.6 "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    transition: opacity 1.2s ease;
+  }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #bar { width: 220px; height: 3px; background: #ffffff22; border-radius: 2px; overflow: hidden; }
+  #bar i { display: block; height: 100%; width: 0; background: #e8b77a; transition: width .3s; }
+</style>
+<link rel="stylesheet" href="./src/timer.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/",
+  "@pixiv/three-vrm": "./vendor/three-vrm/three-vrm.module.min.js"
+} }
+</script>
+</head>
+<body>
+<div id="loading" role="status"><span id="msg">正在布置房間</span><div id="bar"><i></i></div></div>
+<script type="module" src="./src/timer-ui.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# 個人工具設定與本機預覽圖，網站不需要
+.claude/
+preview/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
